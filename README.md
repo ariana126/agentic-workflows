@@ -189,6 +189,8 @@ awf [install|uninstall|list] [options]
 | :--- | :--- | :--- |
 | `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
 | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
+| `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
+| `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow (sibling to `awf-pr-review`): inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
 
 ### Example Usage
 
