@@ -185,12 +185,18 @@ awf [install|uninstall|list] [options]
 
 ## Available Workflows
 
-| Skill | Overview | Summary |
-| :--- | :--- | :--- |
-| `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
-| `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
-| `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
-| `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow (sibling to `awf-pr-review`): inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
+> **End-to-end lifecycle:**
+> - **Feature path:** `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Bug path:** `awf-bug-reporter` → `awf-bug-fix` → `awf-pr-review` ↔ `awf-pr-resolve`
+
+| Stage | Skill | Overview | Summary |
+| :--- | :--- | :--- | :--- |
+| **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
+| **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
+| **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
+| **Fix** | `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
+| **Review** | `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
+| **Finish** | `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow: inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
 
 ### Example Usage
 
