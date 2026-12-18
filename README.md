@@ -6,6 +6,35 @@ Write a workflow **once** and run it with any model or subscription across **Ant
 
 All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills.
 
+**Contents:** [Available Workflows](#available-workflows) · [Example Usage](#example-usage) · [Requirements](#requirements) · [Installation](#installation) · [Single-Project Setup](#install-into-a-single-project-only) · [OS Setup](#os-specific-setup-macos-linux-windows) · [Target Paths](#target-paths-configtargetsjson) · [Uninstall](#uninstall--remove) · [CLI Reference](#cli-reference) · [Design Principles](#design-principles) · [Adding a New Workflow](#adding-a-new-workflow)
+
+---
+
+## Available Workflows
+
+> **End-to-end lifecycle:**
+> - **Feature path:** `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Bug path:** `awf-bug-reporter` → `awf-bug-fix` → `awf-pr-review` ↔ `awf-pr-resolve`
+
+| Stage | Skill | Overview | Summary |
+| :--- | :--- | :--- | :--- |
+| **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
+| **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
+| **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
+| **Fix** | `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
+| **Review** | `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
+| **Finish** | `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow: inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
+
+### Example Usage
+
+Open any project in Antigravity, Codex, Claude Code, or Cursor with whichever model you want, and say:
+
+> Use `awf-bug-fix` to investigate and fix PROJ-142: cart total shows NaN when the last item is removed.
+
+To preview how a workflow works right in chat (including its flow diagram) without starting a run:
+
+> What does `awf-bug-fix` do?
+
 ---
 
 ## Requirements
@@ -180,33 +209,6 @@ awf [install|uninstall|list] [options]
 | `--dry-run` | Print planned actions without changing files |
 | `--list` | Print available skills and exit |
 | `--help` | Show help |
-
----
-
-## Available Workflows
-
-> **End-to-end lifecycle:**
-> - **Feature path:** `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
-> - **Bug path:** `awf-bug-reporter` → `awf-bug-fix` → `awf-pr-review` ↔ `awf-pr-resolve`
-
-| Stage | Skill | Overview | Summary |
-| :--- | :--- | :--- | :--- |
-| **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
-| **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
-| **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
-| **Fix** | `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
-| **Review** | `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
-| **Finish** | `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow: inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
-
-### Example Usage
-
-Open any project in Antigravity, Codex, Claude Code, or Cursor with whichever model you want, and say:
-
-> Use `awf-bug-fix` to investigate and fix PROJ-142: cart total shows NaN when the last item is removed.
-
-To preview how a workflow works right in chat (including its flow diagram) without starting a run:
-
-> What does `awf-bug-fix` do?
 
 ---
 
