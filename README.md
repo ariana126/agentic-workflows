@@ -1,0 +1,221 @@
+# agentic-workflows (`awf-`)
+
+Portable, model-agnostic, human-in-the-loop agentic workflow skills built on the `SKILL.md` standard.
+
+Write a workflow **once** and run it with any model or subscription across **Antigravity**, **Codex**, **Claude Code**, and **Cursor** — on **macOS, Linux, and Windows** — either **globally** or inside a **single project**.
+
+All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills.
+
+---
+
+## Requirements
+
+- **Node.js `>= 18.0.0`** (zero `npm` dependencies; uses plain ESM scripts).
+- **Optional integrations** for richer workflows:
+  - **`glab`** CLI (authenticated) — creates GitLab Merge Requests directly.
+  - **Jira MCP / Atlassian plugin or CLI** — reads private Jira tickets.
+  - **Browser automation MCP** (Chrome DevTools MCP or Playwright MCP) — reproduces and verifies UI bugs automatically.
+
+---
+
+## Installation
+
+You can install these workflows either **directly from GitHub** (no manual clone) or by **cloning and linking** (best if you want live updates via `git pull` or plan to edit workflows).
+
+### Option A — Install directly from GitHub (`npx`)
+
+When run via `npx`, the installer automatically copies skills into the target directory (with a tiny `.awf-managed.json` marker so updates and uninstalls stay safe) instead of creating broken symlinks into npm's temporary cache.
+
+```bash
+# Install all workflows globally for all 4 tools
+npx --yes github:shayan1998/agentic-workflows
+
+# Preview first without touching any files
+npx --yes github:shayan1998/agentic-workflows --dry-run
+
+# Install globally only for specific tools
+npx --yes github:shayan1998/agentic-workflows --tools claude,antigravity
+```
+
+To **update** later, re-run the exact same `npx` command (managed copies are updated cleanly; unrelated folders are skipped).
+
+### Option B — Clone & link (live updates via symlink)
+
+Best when you want `git pull` or local edits to take effect immediately across every tool.
+
+```bash
+git clone https://github.com/shayan1998/agentic-workflows.git
+cd agentic-workflows
+
+# Preview
+npm run link:dry
+
+# Link globally for all 4 tools
+npm run link
+
+# Or link only specific tools
+node scripts/link.mjs --tools antigravity,claude
+```
+
+---
+
+## Install Into a Single Project Only
+
+You do **not** have to install workflows globally. Pass `--project <path>` (or run `--project .` from inside the project) and `--tools` to scope them to one repository and one tool.
+
+### Example: Add only to Claude Code in a backend repo
+
+**Direct from GitHub (from inside your backend repo):**
+
+```bash
+cd /path/to/my-backend
+npx --yes github:shayan1998/agentic-workflows --project . --tools claude
+```
+
+**From a local clone of `agentic-workflows`:**
+
+```bash
+cd /path/to/agentic-workflows
+npm run link -- --project /path/to/my-backend --tools claude
+```
+
+**Add only specific skills (useful as more workflows are added):**
+
+```bash
+npx --yes github:shayan1998/agentic-workflows --project . --tools claude --skills awf-bug-fix
+```
+
+### Keeping skills out of git in a shared repo
+
+If you added skills to a team repository and don't want to commit them, append them to `.git/info/exclude` (local-only ignore, does not modify the team's `.gitignore`):
+
+```text
+.claude/skills/awf-*
+.agents/skills/awf-*
+.cursor/skills/awf-*
+```
+
+---
+
+## OS-Specific Setup (macOS, Linux, Windows)
+
+### macOS & Linux
+
+- Uses standard directory **symlinks** when run from a local clone (`npm run link`).
+- Uses **copy mode** automatically when run via `npx github:...`.
+- Global directories resolve under `~` (`$HOME`).
+
+```bash
+# Quick check
+node -v   # must be >= 18
+npx --yes github:shayan1998/agentic-workflows --list
+```
+
+### Windows (PowerShell / CMD / Git Bash)
+
+- Uses **NTFS directory junctions** when run from a local clone (`npm run link`), which works **without Administrator privileges or Developer Mode**.
+- If a restricted environment still blocks junction creation (`EPERM`/`EACCES`), the installer automatically falls back to **copy mode**.
+- Uses **copy mode** automatically when run via `npx github:...`.
+- Global directories resolve under `%USERPROFILE%` (e.g. `C:\Users\<you>`).
+
+**PowerShell example (install into a single project):**
+
+```powershell
+cd C:\code\my-backend
+npx --yes github:shayan1998/agentic-workflows --project . --tools claude
+```
+
+**PowerShell example (clone & link globally):**
+
+```powershell
+git clone https://github.com/shayan1998/agentic-workflows.git
+cd agentic-workflows
+npm run link
+```
+
+---
+
+## Target Paths (`config/targets.json`)
+
+| Tool | macOS / Linux (Global) | Windows (Global) | Project-Level |
+| :--- | :--- | :--- | :--- |
+| Antigravity | `~/.gemini/config/skills` | `%USERPROFILE%\.gemini\config\skills` | `.agents/skills` |
+| Codex | `~/.agents/skills` | `%USERPROFILE%\.agents\skills` | `.agents/skills` |
+| Claude Code | `~/.claude/skills` | `%USERPROFILE%\.claude\skills` | `.claude/skills` |
+| Cursor | `~/.cursor/skills` | `%USERPROFILE%\.cursor\skills` | `.cursor/skills` |
+
+*(Antigravity and Codex share `.agents/skills` at the project level; the installer deduplicates them automatically.)*
+
+---
+
+## Uninstall / Remove
+
+Uninstalling only removes symlinks/junctions pointing back to this repo and copies containing `.awf-managed.json`. Any unrelated skills you created yourself are left untouched.
+
+```bash
+# Remove globally (from a local clone)
+npm run unlink
+
+# Remove from a specific project & tool (via npx)
+npx --yes github:shayan1998/agentic-workflows uninstall --project . --tools claude
+```
+
+---
+
+## CLI Reference
+
+```bash
+awf [install|uninstall|list] [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `--tools <list\|all>` | Comma-separated tools: `antigravity,codex,claude,cursor` (default: `all`) |
+| `--skills <list\|all>` | Comma-separated skill names (default: `all`) |
+| `--project <path>` | Target a single repository instead of global directories |
+| `--copy` | Copy skill folders instead of symlinking/junctioning |
+| `--symlink` | Force symlinks/junctions even inside `node_modules` |
+| `--force` | Overwrite an existing unmanaged folder (with `--copy`) |
+| `--unlink` / `--uninstall` | Remove skills installed by `agentic-workflows` |
+| `--dry-run` | Print planned actions without changing files |
+| `--list` | Print available skills and exit |
+| `--help` | Show help |
+
+---
+
+## Available Workflows
+
+| Skill | Summary |
+| :--- | :--- |
+| `awf-bug-fix` | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
+
+### Example Usage
+
+Open any project in Antigravity, Codex, Claude Code, or Cursor with whichever model you want, and say:
+
+> Use `awf-bug-fix` to investigate and fix PROJ-142: cart total shows NaN when the last item is removed.
+
+---
+
+## Design Principles
+
+- **Self-contained skills:** Every relative link inside `SKILL.md` stays within `skills/<name>/` (no `../../` paths that break in symlinked or sandboxed hosts).
+- **Capability-aware fallbacks:** Workflows check for Jira MCP, browser automation, and `glab`, and degrade gracefully to clear manual steps when unavailable.
+- **Cost-aware model tiers:** Each phase declares an abstract tier (`fast`, `balanced`, `reasoning`) so hosts with subagent model routing avoid spending flagship reasoning models on mechanical tasks.
+- **Human-in-the-loop gates:** Agents stop before editing code (to approve the approach and side effects) and before pushing or opening a Merge Request.
+
+---
+
+## Adding a New Workflow
+
+1. Create `skills/awf-<name>/SKILL.md` with YAML frontmatter (`name` and `description`).
+2. Place templates, checklists, and long docs inside `skills/awf-<name>/references/` and link to them with `./references/...`.
+3. Validate and link:
+   ```bash
+   npm run validate
+   npm run link
+   ```
+
+## License
+
+[MIT](./LICENSE)

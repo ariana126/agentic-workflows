@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+// @ts-check
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  SKILLS_ROOT,
+  loadTargetsConfig,
+  parseFrontmatter,
+} from './lib/skills.mjs';
+
+/** @type {Array<{ skill: string, message: string }>} */
+const errors = [];
+const config = loadTargetsConfig();
+const { prefix } = config;
+
+if (!fs.existsSync(SKILLS_ROOT)) {
+  console.error(`Missing skills directory: ${SKILLS_ROOT}`);
+  process.exit(1);
+}
+
+const dirs = fs
+  .readdirSync(SKILLS_ROOT, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name)
+  .sort();
+
+if (dirs.length === 0) {
+  console.error('No skills found under skills/.');
+  process.exit(1);
+}
+
+/** @type {Set<string>} */
+const seenNames = new Set();
+
+for (const dirName of dirs) {
+  const dirPath = path.join(SKILLS_ROOT, dirName);
+  const skillFilePath = path.join(dirPath, 'SKILL.md');
+
+  if (!dirName.startsWith(prefix)) {
+    errors.push({
+      skill: dirName,
+      message: `Directory name must start with prefix "${prefix}" (got "${dirName}").`,
+    });
+  }
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(dirName)) {
+    errors.push({
+      skill: dirName,
+      message: 'Directory name must be lowercase kebab-case.',
+    });
+  }
+
+  if (!fs.existsSync(skillFilePath)) {
+    errors.push({
+      skill: dirName,
+      message: 'Missing required SKILL.md file.',
+    });
+    continue;
+  }
+
+  const raw = fs.readFileSync(skillFilePath, 'utf8');
+  const { frontmatter, body } = parseFrontmatter(raw);
+
+  if (!frontmatter) {
+    errors.push({
+      skill: dirName,
+      message: 'SKILL.md must begin with YAML frontmatter (--- ... ---).',
+    });
+    continue;
+  }
+
+  const name = frontmatter.name?.trim();
+  const description = frontmatter.description?.trim();
+
+  if (!name) {
+    errors.push({ skill: dirName, message: 'Frontmatter is missing "name".' });
+  } else {
+    if (name !== dirName) {
+      errors.push({
+        skill: dirName,
+        message: `Frontmatter name "${name}" must match directory name "${dirName}".`,
+      });
+    }
+    if (seenNames.has(name)) {
+      errors.push({
+        skill: dirName,
+        message: `Duplicate skill name "${name}".`,
+      });
+    }
+    seenNames.add(name);
+  }
+
+  if (!description || description.length < 20) {
+    errors.push({
+      skill: dirName,
+      message: 'Frontmatter "description" must be at least 20 characters.',
+    });
+  }
+
+  // Verify relative markdown links resolve inside the skill directory (self-contained).
+  const linkRegex = /\[[^\]]+\]\((\.\/[^)#]+|\.\.\/[^)#]+)\)/g;
+  for (const match of body.matchAll(linkRegex)) {
+    const relTarget = match[1];
+    const resolved = path.resolve(dirPath, relTarget);
+    if (!resolved.startsWith(dirPath + path.sep) && resolved !== dirPath) {
+      errors.push({
+        skill: dirName,
+        message: `Relative link escapes skill directory: ${relTarget}`,
+      });
+    } else if (!fs.existsSync(resolved)) {
+      errors.push({
+        skill: dirName,
+        message: `Broken relative link in SKILL.md: ${relTarget}`,
+      });
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`Validation failed with ${errors.length} error(s):\n`);
+  for (const err of errors) {
+    console.error(`- [${err.skill}] ${err.message}`);
+  }
+  process.exit(1);
+}
+
+console.log(`Validated ${dirs.length} skill(s): ${dirs.join(', ')}`);

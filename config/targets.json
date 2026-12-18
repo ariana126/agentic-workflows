@@ -1,0 +1,25 @@
+{
+  "prefix": "awf-",
+  "targets": {
+    "antigravity": {
+      "label": "Antigravity",
+      "globalDir": "~/.gemini/config/skills",
+      "projectDir": ".agents/skills"
+    },
+    "codex": {
+      "label": "Codex",
+      "globalDir": "~/.agents/skills",
+      "projectDir": ".agents/skills"
+    },
+    "claude": {
+      "label": "Claude Code",
+      "globalDir": "~/.claude/skills",
+      "projectDir": ".claude/skills"
+    },
+    "cursor": {
+      "label": "Cursor",
+      "globalDir": "~/.cursor/skills",
+      "projectDir": ".cursor/skills"
+    }
+  }
+}

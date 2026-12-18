@@ -1,0 +1,36 @@
+{
+  "name": "agentic-workflows",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable, model-agnostic agentic workflow skills for Antigravity, Codex, Claude Code, and Cursor.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shayan1998/agentic-workflows.git"
+  },
+  "homepage": "https://github.com/shayan1998/agentic-workflows#readme",
+  "bugs": {
+    "url": "https://github.com/shayan1998/agentic-workflows/issues"
+  },
+  "bin": {
+    "awf": "./scripts/link.mjs"
+  },
+  "files": [
+    "config/",
+    "scripts/",
+    "skills/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "link": "node scripts/link.mjs",
+    "link:dry": "node scripts/link.mjs --dry-run",
+    "unlink": "node scripts/link.mjs --unlink",
+    "uninstall": "node scripts/link.mjs --unlink"
+  }
+}
