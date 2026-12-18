@@ -3,15 +3,23 @@ name: awf-bug-fix
 description: >-
   Structured, human-in-the-loop bug-fix workflow. Use when the user asks to
   investigate, reproduce, fix, verify, and open a GitLab Merge Request for a
-  bug, issue, or Jira ticket. Guides the agent from intake and reproduction
-  through root-cause analysis, solution options with side effects, minimal fix
-  on a fix/ branch, verification (including browser testing when available),
-  and GitLab MR creation via glab.
+  bug, issue, or Jira ticket. Also use when the user asks what awf-bug-fix does,
+  how it works, or wants to preview its flow. Guides the agent from intake and
+  reproduction through root-cause analysis, solution options with side effects,
+  minimal fix on a fix/ branch, verification (including browser testing when
+  available), and GitLab MR creation via glab.
 ---
 
 # Bug-Fix Workflow (`awf-bug-fix`)
 
 A portable, six-phase workflow for diagnosing and fixing bugs cleanly with explicit human checkpoints.
+
+## Explain Mode (Preview Only)
+
+If the user asks **what this workflow does**, **how it works**, or asks to **explain/show its flow** (without giving a bug to fix):
+- Read [README.md](./README.md) and display its summary, Mermaid flow diagram, and phases/gates table directly in chat.
+- Do **not** start Phase 1, run commands, or inspect git/code.
+- End with a short one-line prompt asking if they have a bug or ticket to run through it.
 
 ## Core Rules
 

@@ -185,15 +185,19 @@ awf [install|uninstall|list] [options]
 
 ## Available Workflows
 
-| Skill | Summary |
-| :--- | :--- |
-| `awf-bug-fix` | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
+| Skill | Overview | Summary |
+| :--- | :--- | :--- |
+| `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
 
 ### Example Usage
 
 Open any project in Antigravity, Codex, Claude Code, or Cursor with whichever model you want, and say:
 
 > Use `awf-bug-fix` to investigate and fix PROJ-142: cart total shows NaN when the last item is removed.
+
+To preview how a workflow works right in chat (including its flow diagram) without starting a run:
+
+> What does `awf-bug-fix` do?
 
 ---
 
@@ -208,9 +212,10 @@ Open any project in Antigravity, Codex, Claude Code, or Cursor with whichever mo
 
 ## Adding a New Workflow
 
-1. Create `skills/awf-<name>/SKILL.md` with YAML frontmatter (`name` and `description`).
-2. Place templates, checklists, and long docs inside `skills/awf-<name>/references/` and link to them with `./references/...`.
-3. Validate and link:
+1. Create `skills/awf-<name>/SKILL.md` with YAML frontmatter (`name` and `description`) and an **Explain Mode** section pointing to `./README.md`.
+2. Create a concise `skills/awf-<name>/README.md` with a Mermaid flow diagram and phases/gates table (enforced by `npm run validate`).
+3. Place templates, checklists, and long docs inside `skills/awf-<name>/references/` and link to them with `./references/...`.
+4. Validate and link:
    ```bash
    npm run validate
    npm run link

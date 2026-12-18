@@ -58,6 +58,14 @@ for (const dirName of dirs) {
     continue;
   }
 
+  const readmePath = path.join(dirPath, 'README.md');
+  if (!fs.existsSync(readmePath)) {
+    errors.push({
+      skill: dirName,
+      message: 'Missing required README.md overview (concise summary + flow diagram).',
+    });
+  }
+
   const raw = fs.readFileSync(skillFilePath, 'utf8');
   const { frontmatter, body } = parseFrontmatter(raw);
 
