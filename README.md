@@ -6,7 +6,19 @@ Write a workflow **once** and run it with any model or subscription across **Ant
 
 All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills.
 
-**Contents:** [Available Workflows](#available-workflows) · [Example Usage](#example-usage) · [Requirements](#requirements) · [Installation](#installation) · [Single-Project Setup](#install-into-a-single-project-only) · [OS Setup](#os-specific-setup-macos-linux-windows) · [Target Paths](#target-paths-configtargetsjson) · [Uninstall](#uninstall--remove) · [CLI Reference](#cli-reference) · [Design Principles](#design-principles) · [Adding a New Workflow](#adding-a-new-workflow)
+## Contents
+
+- [Available Workflows](#available-workflows)
+  - [Example Usage](#example-usage)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Install Into a Single Project Only](#install-into-a-single-project-only)
+- [OS-Specific Setup (macOS, Linux, Windows)](#os-specific-setup-macos-linux-windows)
+- [Target Paths](#target-paths-configtargetsjson)
+- [Uninstall / Remove](#uninstall--remove)
+- [CLI Reference](#cli-reference)
+- [Design Principles](#design-principles)
+- [Adding a New Workflow](#adding-a-new-workflow)
 
 ---
 
