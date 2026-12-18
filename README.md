@@ -19,21 +19,27 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 - [CLI Reference](#cli-reference)
 - [Design Principles](#design-principles)
 - [Adding a New Workflow](#adding-a-new-workflow)
+- [Next Steps (Roadmap)](#next-steps-roadmap)
 
 ---
 
 ## Available Workflows
 
 > **End-to-end lifecycle:**
-> - **Feature path:** `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
-> - **Bug path:** `awf-bug-reporter` → `awf-bug-fix` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Feature path:** `awf-explore` → `awf-rfc` → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Bug / incident path:** `awf-bug-reporter` → `awf-bug-fix` *(or `awf-hotfix` for prod)* → `awf-pr-review` ↔ `awf-pr-resolve`
+> - **Maintenance path:** `awf-explore` → `awf-refactor` → `awf-pr-review` ↔ `awf-pr-resolve`
 
 | Stage | Skill | Overview | Summary |
 | :--- | :--- | :--- | :--- |
+| **Explore** | `awf-explore` | [Flow & Diagram](./skills/awf-explore/README.md) | Read-only codebase/module exploration: architecture, entry points, data flow (with Mermaid diagram), conventions, tests, dependencies, and gotchas. |
+| **Design** | `awf-rfc` | [Flow & Diagram](./skills/awf-rfc/README.md) | Read-only by default RFC / tech spec for big decisions: compares 2–3 real options, pros/cons, side effects, migration & rollback plan, and high-level task chunks. Feeds into `awf-task-generator`. |
 | **Intake** | `awf-task-generator` | [Flow & Diagram](./skills/awf-task-generator/README.md) | Read-only collaborative discovery + repo/docs research → structured task (scope, out of scope, `AC`, `DoD`, estimate, flags/analytics/migrations) → publish to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-feature`. |
 | **Intake** | `awf-bug-reporter` | [Flow & Diagram](./skills/awf-bug-reporter/README.md) | Read-only bug investigation: repro steps (with browser fallback), suspected root cause, blast radius & regression watchpoints (so fixing won't break the app) → publish `Bug` to Jira / GitLab / GitHub or copy-paste. Feeds into `awf-bug-fix`. |
 | **Build** | `awf-feature` | [Flow & Diagram](./skills/awf-feature/README.md) | Five-phase multi-role feature workflow (any domain mix, not limited to front/back): repo scan & PM scoping (gap detection + cohesive per-domain briefs + AC) → optional shared contract → parallel domain implementation agents → QA loop against AC → GitLab MR via `glab`. |
 | **Fix** | `awf-bug-fix` | [Flow & Diagram](./skills/awf-bug-fix/README.md) | Six-phase bug-fix workflow: intake (Jira/web fallback) → reproduction (browser fallback) → root cause & options with side effects → `fix/` branch & minimal fix → verification → GitLab MR via `glab`. |
+| **Incident** | `awf-hotfix` | [Flow & Diagram](./skills/awf-hotfix/README.md) | Fast, strict production hotfix workflow: branches `hotfix/` off prod, enforces ultra-minimal patch + rollback plan, opens urgent GitLab MR via `glab`, and outputs a Slack update + cherry-pick backport reminder. |
+| **Maintain** | `awf-refactor` | [Flow & Diagram](./skills/awf-refactor/README.md) | Safe, behavior-preserving refactoring: inspects callers & coverage, adds characterization tests first when weak, refactors incrementally on `refactor/`, verifies zero contract drift, and opens a GitLab MR via `glab`. |
 | **Review** | `awf-pr-review` | [Flow & Diagram](./skills/awf-pr-review/README.md) | Four-phase, zero-nitpick MR/PR review workflow: reads MR, existing threads, Jira, and repo rules → focus gate → Product + Engineering review → structured inline comment cards (severity, risk, category, suggested fix) posted via `glab` under your own account after approval. |
 | **Finish** | `awf-pr-resolve` | [Flow & Diagram](./skills/awf-pr-resolve/README.md) | Five-phase MR/PR finish workflow: inspects unresolved comments, merge conflicts, and failing CI pipelines → triage plan (`Fix` / `Reply` / `Already addressed` / `Needs decision`) → resolves & verifies → pushes, replies, and resolves approved threads via `glab`. |
 
@@ -243,6 +249,21 @@ awf [install|uninstall|list] [options]
    npm run validate
    npm run link
    ```
+
+---
+
+## Next Steps (Roadmap)
+
+Planned workflows to build next (removed from this list once implemented):
+
+- [ ] **`awf-add-tests`** — Write high-value unit/integration tests for uncovered files, modules, or diffs (focused on real behavior and edge cases, not brittle mocks).
+- [ ] **`awf-flag-cleanup`** — Remove a rolled-out or dead feature flag (e.g., GrowthBook) and its dead branch across code, tests, and config, then open a clean `chore/` MR.
+- [ ] **`awf-release-notes`** — Generate both a technical changelog (migrations, env vars, breaking changes, flags) and a concise stakeholder summary between two tags or branches.
+- [ ] **`awf-audit-perf`** — Read-only performance audit (LCP/CWV via Chrome DevTools, bundle size, renders, waterfalls, N+1 queries) ranked by impact vs. effort.
+- [ ] **`awf-audit-security`** — Read-only targeted security audit (auth/permissions, XSS/injection, secrets/PII in logs, `npm audit` / risky dependencies).
+- [ ] **`awf-upgrade`** — Safe dependency or framework upgrade (review breaking changes, update, fix breakages, verify build/tests/UI, open MR).
+- [ ] **`awf-doc`** — Generate or update concise, accurate documentation (READMEs, module docs, API/usage guides) directly from the codebase.
+- [ ] **`awf-adr`** — Draft and record concise Architecture Decision Records (context, decision, alternatives considered, consequences) in the repository.
 
 ## License
 
