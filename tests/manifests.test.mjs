@@ -2,12 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   repoUrls,
   buildManifests,
   validateManifests,
+  writeManifests,
+  checkManifests,
   CURSOR_ALLOWED_KEYS,
   ANTIGRAVITY_ALLOWED_KEYS,
 } from '../scripts/lib/manifests.mjs';
@@ -115,4 +118,44 @@ test('validateManifests rejects bad plugin names', () => {
   assert.ok(bad('Claude-Tools').some((e) => /kebab-case/.test(e)));
   assert.ok(bad('claude-x').some((e) => /claude-|anthropic-/.test(e)));
   assert.deepEqual(validateManifests(buildManifests({ pkg, plugin })), []);
+});
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'awf-'));
+
+test('writeManifests then checkManifests reports nothing', () => {
+  const dir = tmp();
+  const files = buildManifests({ pkg, plugin });
+  assert.deepEqual(writeManifests(dir, files), PATHS);
+  assert.deepEqual(checkManifests(dir, files), []);
+});
+
+test('checkManifests flags missing', () => {
+  const problems = checkManifests(tmp(), buildManifests({ pkg, plugin }));
+  assert.equal(problems.length, 7);
+  assert.ok(problems.every((p) => p.problem === 'missing'));
+});
+
+test('checkManifests flags outdated after a version bump', () => {
+  const dir = tmp();
+  writeManifests(dir, buildManifests({ pkg, plugin }));
+  const bumped = buildManifests({ pkg: { ...pkg, version: '1.2.4' }, plugin });
+  const problems = checkManifests(dir, bumped);
+  const versioned = bumped.filter((f) => 'version' in JSON.parse(f.content)).map((f) => f.path);
+  assert.deepEqual(problems.map((p) => p.path), versioned);
+  assert.ok(problems.every((p) => p.problem === 'outdated'));
+  assert.ok(!problems.some((p) => p.path === '.claude-plugin/marketplace.json'));
+});
+
+test('checkManifests ignores CRLF', () => {
+  const dir = tmp();
+  const files = buildManifests({ pkg, plugin });
+  writeManifests(dir, files);
+  const target = path.join(dir, 'gemini-extension.json');
+  fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace(/\n/g, '\r\n'));
+  assert.deepEqual(checkManifests(dir, files), []);
+});
+
+test('claude marketplace has a description (claude plugin validate --strict)', () => {
+  const m = get(buildManifests({ pkg, plugin }), '.claude-plugin/marketplace.json');
+  assert.equal(m.description, pkg.description);
 });

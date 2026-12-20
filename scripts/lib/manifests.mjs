@@ -28,7 +28,7 @@ export const ANTIGRAVITY_ALLOWED_KEYS = new Set([
 /** Required top-level keys per generated file. */
 const REQUIRED = {
   '.claude-plugin/plugin.json': ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords'],
-  '.claude-plugin/marketplace.json': ['name', 'owner', 'plugins'],
+  '.claude-plugin/marketplace.json': ['name', 'description', 'owner', 'plugins'],
   '.codex-plugin/plugin.json': ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'skills'],
   '.agents/plugins/marketplace.json': ['name', 'interface', 'plugins'],
   '.cursor-plugin/plugin.json': ['name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'skills'],
@@ -77,6 +77,7 @@ export function buildManifests({ pkg, plugin }) {
       path: '.claude-plugin/marketplace.json',
       content: serialize({
         name: plugin.marketplace.name,
+        description,
         owner: { name: plugin.marketplace.ownerName },
         plugins: [{ name, source: './', description }],
       }),
@@ -163,4 +164,42 @@ export function loadPluginSources(rootDir = REPO_ROOT) {
   const read = (/** @type {string[]} */ ...parts) =>
     JSON.parse(fs.readFileSync(path.join(rootDir, ...parts), 'utf8'));
   return { pkg: read('package.json'), plugin: read('config', 'plugin.json') };
+}
+
+/** @param {string} rootDir @param {string} relPath */
+const resolveIn = (rootDir, relPath) => path.join(rootDir, ...relPath.split('/'));
+
+/**
+ * Write manifests under rootDir, creating parent directories.
+ * @param {string} rootDir
+ * @param {ManifestFile[]} files
+ * @returns {string[]} written paths
+ */
+export function writeManifests(rootDir, files) {
+  for (const file of files) {
+    const target = resolveIn(rootDir, file.path);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, file.content);
+  }
+  return files.map((f) => f.path);
+}
+
+/**
+ * Compare committed manifests with freshly generated ones (line endings normalized).
+ * @param {string} rootDir
+ * @param {ManifestFile[]} files
+ * @returns {Array<{ path: string, problem: 'missing' | 'outdated' }>}
+ */
+export function checkManifests(rootDir, files) {
+  /** @type {Array<{ path: string, problem: 'missing' | 'outdated' }>} */
+  const problems = [];
+  for (const file of files) {
+    const target = resolveIn(rootDir, file.path);
+    if (!fs.existsSync(target)) {
+      problems.push({ path: file.path, problem: 'missing' });
+    } else if (fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') !== file.content) {
+      problems.push({ path: file.path, problem: 'outdated' });
+    }
+  }
+  return problems;
 }
