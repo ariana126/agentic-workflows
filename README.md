@@ -4,7 +4,7 @@ Portable, model-agnostic, human-in-the-loop agentic workflow skills built on the
 
 Write a workflow **once** and run it with any model or subscription across **Antigravity**, **Codex**, **Claude Code**, and **Cursor** — on **macOS, Linux, and Windows** — either **globally** or inside a **single project**.
 
-All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills.
+All skills are prefixed with `awf-` (configured in `config/targets.json`) so they never collide with normal repository skills. The one exception is the `using-awf` router.
 
 ## Contents
 
@@ -26,6 +26,14 @@ All skills are prefixed with `awf-` (configured in `config/targets.json`) so the
 ---
 
 ## Available Workflows
+
+> **Don't want to memorize these?** Use the master router **`using-awf`**. Invoke it once per session and it routes every task to the right `awf-` skill, suggests the next step, and never blocks if a skill isn't installed. Add this line to your project's `AGENTS.md` (or `CLAUDE.md`) to have it run in every session:
+>
+> ```markdown
+> At the start of every session, invoke the `using-awf` skill and follow it.
+> ```
+>
+> See [its overview](./skills/using-awf/README.md).
 
 > **End-to-end lifecycle:**
 > - **Feature path:** `awf-explore` → `awf-rfc` *(→ `awf-adr`)* → `awf-task-generator` → `awf-feature` → `awf-pr-review` ↔ `awf-pr-resolve`
@@ -260,7 +268,7 @@ awf [install|uninstall|list] [options]
 | Flag | Description |
 | :--- | :--- |
 | `--tools <list\|all>` | Comma-separated tools: `antigravity,codex,claude,cursor` (default: `all`) |
-| `--skills <list\|all>` | Comma-separated skill names (default: `all`) |
+| `--skills <list\|all>` | Comma-separated skill names (default: `all`). Installing always includes the `using-awf` router. |
 | `--project <path>` | Target a single repository instead of global directories |
 | `--copy` | Copy skill folders instead of symlinking/junctioning |
 | `--symlink` | Force symlinks/junctions even inside `node_modules` |
@@ -286,7 +294,8 @@ awf [install|uninstall|list] [options]
 1. Create `skills/awf-<name>/SKILL.md` with YAML frontmatter (`name` and `description`) and an **Explain Mode** section pointing to `./README.md`.
 2. Create a concise `skills/awf-<name>/README.md` with a Mermaid flow diagram and phases/gates table (enforced by `npm run validate`).
 3. Place templates, checklists, and long docs inside `skills/awf-<name>/references/` and link to them with `./references/...`.
-4. Validate and link:
+4. Add a row for the new skill to the routing table in `skills/using-awf/SKILL.md` (and to its tie-breakers or lifecycle paths if relevant). `npm run validate` fails if the router doesn't mention every `awf-` skill.
+5. Validate and link:
    ```bash
    npm run validate
    npm run link
